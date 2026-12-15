@@ -179,10 +179,10 @@ REPOS = {
         card_tag="MCP"),
     "jobs": dict(
         name="remote-jobs", title="Remote Jobs",
-        sub=["The newest remote jobs by category,", "updated daily from Remote First Jobs."],
-        cmd=[("open ", "acc"), ("categories/", "muted"), ("software_development.md", "text")],
-        site="remotefirstjobs.com", card_title="remotefirstjobs/remote-jobs  ·  README.md",
-        card_tag="DAILY"),
+        sub=["Explore roles by category, location", "and salary on Remote First Jobs."],
+        cmd=[("open ", "acc"), ("remotefirstjobs.com", "text")],
+        site="remotefirstjobs.com", card_title="remotefirstjobs.com",
+        card_tag="EXPLORE"),
 }
 
 
@@ -222,21 +222,6 @@ def card_body(repo, x, y, w, t, acc_txt, scale=1.0):
             if i < len(items) - 1:
                 out.append(f'<rect x="{x}" y="{yy + ih - 1}" width="{w}" height="1" fill="{t["line"]}"/>')
         return "".join(out), ih * len(items)
-    if repo == "jobs":
-        items = [("Senior Go Engineer", "Acme  ·  $140k-$170k  ·  Germany", "Dec 10"),
-                 ("Product Designer", "Globex  ·  United States", "Dec 10"),
-                 ("Customer Success Lead", "Initech  ·  $70k-$90k  ·  Canada", "Dec 9"),
-                 ("Data Analyst", "Umbrella  ·  Spain, Portugal", "Dec 9")]
-        ih = 58 * scale
-        for i, (ti, meta, day) in enumerate(items):
-            yy = y + i * ih
-            out.append(f'<circle cx="{x + 6 * scale}" cy="{yy + 22 * scale}" r="{4.5 * scale}" fill="{acc_txt}"/>')
-            out.append(text(ti, x + 22 * scale, yy + 27 * scale, 17 * scale, t["text"], weight=600, tracking=-0.01)[0])
-            out.append(text(meta, x + 22 * scale, yy + 48 * scale, 14 * scale, t["muted"])[0])
-            out.append(text(day, x + w, yy + 27 * scale, 13 * scale, t["faint"], face=MONO, anchor="end")[0])
-            if i < len(items) - 1:
-                out.append(f'<rect x="{x}" y="{yy + ih - 1}" width="{w}" height="1" fill="{t["line"]}"/>')
-        return "".join(out), ih * len(items)
     # mcp: a chat turn with one tool call
     q = "Find remote senior Go jobs."
     qw = width(q, 15 * scale, weight=500)
@@ -259,8 +244,31 @@ def card_body(repo, x, y, w, t, acc_txt, scale=1.0):
     return "".join(out), ry + 2 * 34 * scale - y + 10 * scale
 
 
+def categories(x, y, w, h, t, accent):
+    """Show search categories without inventing vacancies or posting dates."""
+    rows = [("Software Development", "Backend, frontend and mobile"),
+            ("Design", "Product, visual and UX design"),
+            ("Customer Support", "Support and customer success"),
+            ("Data", "Analytics and data engineering")]
+    repo = REPOS["jobs"]
+    line = "#30373c" if t is THEMES["dark"] else t["line"]
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16" fill="{t["card"]}" stroke="{line}"/>',
+           text(repo["card_title"], x + 30, y + 38, 16, t["muted"], face=MONO)[0],
+           text(repo["card_tag"], x + w - 28, y + 38, 14, accent, face=MONO_M, anchor="end")[0]]
+    step = (h - 69) // len(rows)
+    for i, (name, desc) in enumerate(rows):
+        top = y + 54 + i * step
+        out.append(f'<path d="M{x+28} {top}h{w-56}" stroke="{line}"/><circle cx="{x+34}" cy="{top+25}" r="5" fill="{accent}"/>')
+        out.append(text(name, x + 53, top + 30, 20, t["text"], weight=650, tracking=-0.01)[0])
+        out.append(text(desc, x + 53, top + 52, 16, t["muted"])[0])
+        out.append(text("→", x + w - 30, top + 41, 22, accent, anchor="end")[0])
+    return "".join(out)
+
+
 def card(repo, x, y, w, h, t, acc, acc_txt, scale=1.0):
     r = REPOS[repo]
+    if repo == "jobs":
+        return categories(x, y, w, h, t, acc_txt)
     hh = 44 * scale
     out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{14 * scale}" fill="{t["card"]}" stroke="{t["line"]}"/>',
            f'<path d="M{x} {y + hh} H{x + w}" stroke="{t["line"]}"/>']
@@ -325,11 +333,41 @@ def social(repo, theme):
     for i, line in enumerate(r["sub"]):
         b.append(text(line, 64, 362 + i * 38, 29, t["muted"], weight=400, tracking=-0.01)[0])
     b.append(cmd_chip(r["cmd"], 64, 462, 17, t, at))
-    b.append(card(repo, 700, 176, 516, 324, t, acc, at, scale=1.0))
+    y, height = (167, 333) if repo == "jobs" else (176, 324)
+    b.append(card(repo, 700, y, 516, height, t, acc, at))
     b.append(f'<rect x="64" y="560" width="1152" height="1" fill="{t["line"]}"/>')
     b.append(text(f"github.com/remotefirstjobs/{r['name']}", 64, 600, 18, t["muted"], face=MONO)[0])
     b.append(text(r["site"], 1216, 600, 18, t["text"], face=MONO_M, anchor="end")[0])
     return svg_doc(W, H, "".join(b), f"{r['title']} by Remote First Jobs")
+
+
+def org_social(theme):
+    """The .github repository links to the three published products."""
+    t, acc = THEMES[theme], ACCENTS["mcp"]
+    accent = "#c7a6ff" if theme == "dark" else acc[theme]
+    border = "#313840" if theme == "dark" else t["line"]
+    b = [background(1280, 640, t, theme, acc, f"profile-{theme}", red_at=(0.1, 0), acc_at=(0.8, 0.6)),
+         motif("mcp", 1116, 111, 148, acc["base"], 0.11), mark(64, 64, 68),
+         text("remotefirstjobs", 64, 216, 20, accent, face=MONO_M)[0],
+         text("Remote First Jobs", 60, 300, 72, t["text"], weight=900, tracking=-0.05)[0],
+         text("Explore remote jobs from company", 64, 362, 29, t["muted"], tracking=-0.01)[0],
+         text("career pages in the tools you use.", 64, 400, 29, t["muted"], tracking=-0.01)[0],
+         cmd_chip([("https://", "muted"), ("remotefirstjobs.com", "text")], 64, 462, 17, t, accent)]
+    rows = [("api", "Get job listings as JSON"), ("rss", "Subscribe by category or skill"),
+            ("mcp", "Search jobs in your AI assistant")]
+    for i, (repo, desc) in enumerate(rows):
+        x, y = 722, 147 + i * 112
+        color = ACCENTS[repo][theme]
+        b.append(f'<rect x="{x}" y="{y}" width="494" height="94" rx="16" fill="{t["card"]}" stroke="{border}"/>')
+        b.append(f'<rect x="{x+18}" y="{y+19}" width="56" height="56" rx="13" fill="{ACCENTS[repo]["base"]}" fill-opacity=".15"/>')
+        b.append(motif(repo, x + 46, y + 47, 18, color, 1))
+        b.append(text(REPOS[repo]["name"], x + 94, y + 38, 17, color, face=MONO_M)[0])
+        b.append(text(desc, x + 94, y + 66, 19, t["text"], weight=600, tracking=-0.02)[0])
+        b.append(text("→", x + 467, y + 55, 23, t["muted"], anchor="end")[0])
+    b.append(f'<rect x="64" y="560" width="1152" height="1" fill="{t["line"]}"/>')
+    b.append(text("github.com/remotefirstjobs/.github", 64, 600, 18, t["muted"], face=MONO)[0])
+    b.append(text("remotefirstjobs.com", 1216, 600, 18, t["text"], face=MONO_M, anchor="end")[0])
+    return svg_doc(1280, 640, "".join(b), "Remote First Jobs on GitHub")
 
 
 def org_banner(theme):
@@ -440,6 +478,7 @@ def main():
             if repo in DIAGRAMS:
                 (OUT / "diagrams" / f"{repo}-flow-{theme}.svg").write_text(diagram(repo, theme))
     for theme in THEMES:
+        (OUT / "social" / f"org-social-{theme}.svg").write_text(org_social(theme))
         (PROFILE / f"org-hero-{theme}.svg").write_text(org_banner(theme))
     (OUT / "badges" / "logo-datauri.txt").write_text(badge_logo() + "\n")
 

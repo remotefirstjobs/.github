@@ -11,7 +11,8 @@ DM Mono (`fonts/`, SIL Open Font License):
 
 Each repository commits a copy of its hero SVGs and, for the API, RSS and MCP repositories, its diagram SVGs under
 `.github/assets/`. Its social preview is `social/<repo>-social-dark.png` from `render.sh`, uploaded by hand in the repository's
-Settings, Social preview.
+Settings, Social preview. Use `org-social-dark.png` for the `.github` repository and `jobs-social-dark.png` for
+`remote-jobs`. The profile page uses `../profile/assets/org-hero-{dark,light}.svg` separately.
 
 ## Render
 

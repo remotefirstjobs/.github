@@ -10,6 +10,5 @@
 | [**remote-jobs-api**](https://github.com/remotefirstjobs/remote-jobs-api) | Remote jobs as JSON, free and with no key. | [/jobs-api](https://remotefirstjobs.com/jobs-api) |
 | [**remote-jobs-rss**](https://github.com/remotefirstjobs/remote-jobs-rss) | An RSS feed for every job category and skill. | [/rss](https://remotefirstjobs.com/rss) |
 | [**remote-jobs-mcp**](https://github.com/remotefirstjobs/remote-jobs-mcp) | Search remote jobs in Claude, Cursor or VS Code. | [/mcp](https://remotefirstjobs.com/mcp) |
-| [**remote-jobs**](https://github.com/remotefirstjobs/remote-jobs) | The newest remote jobs by category, updated daily. | [remotefirstjobs.com](https://remotefirstjobs.com) |
 
 Looking for a job? Search every listing on [remotefirstjobs.com](https://remotefirstjobs.com).
