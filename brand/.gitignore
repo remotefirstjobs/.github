@@ -1,0 +1,4 @@
+*.png
+badges/*.svg
+badges/urls.txt
+.venv/
